@@ -1,25 +1,28 @@
 #!/usr/bin/env node
 'use strict';
-// argus-mapper: command line front end of argus-elytra-mapper.
-//   argus-mapper [run]      start the mapper (default)         --config FILE  --mode MODE  --dry-run
-//   argus-mapper status     print the status snapshot          --config FILE  --json
-//   argus-mapper needed     list areas the community map lacks --limit N  --url URL
+// elytra-mapper: command line front end of mineflayer-elytra-mapper (also installed as argus-mapper, the old name).
+//   elytra-mapper init       ask a few questions and write config.json
+//   elytra-mapper [run]      start the mapper (default)         --config FILE  --mode MODE  --dry-run
+//   elytra-mapper status     print the status snapshot          --config FILE  --json
+//   elytra-mapper needed     list areas an ARGUS community map lacks --limit N  --url URL
 const path = require('path');
 const fs = require('fs');
 const pkg = require('../package.json');
 
-const HELP = `argus-mapper ${pkg.version}
+const HELP = `elytra-mapper ${pkg.version}
 Autonomous elytra terrain mapper. Flies a bot and saves Xaero World Map compatible region files locally.
 
 Usage:
-  argus-mapper [run] [options]     start mapping (reads ./config.json)
-  argus-mapper status [options]    show the live status snapshot of a running mapper
-  argus-mapper needed [options]    (optional) list areas a public ARGUS community map still lacks, read-only
+  elytra-mapper init [--force]     answer a few questions, get a working config.json
+  elytra-mapper [run] [options]    start mapping (reads ./config.json)
+  elytra-mapper status [options]   show the live status snapshot of a running mapper
+  elytra-mapper needed [options]   (optional) list areas a public ARGUS community map still lacks, read-only
 
 Options:
   --config FILE      config file (default ./config.json)
   --mode MODE        override mapping.mode (spawn, ring, ring-nw, north, ..., rotate, box:x1,z1,x2,z2, boxes, needed)
   --dry-run          check the config, print what would happen, do not connect or write anything
+  --force            (init) overwrite an existing config file
   --json             (status) print raw JSON
   --limit N          (needed) how many areas to fetch (default 20)
   --url URL          (needed) base URL of the list (default mapping.neededUrl or https://map.argus.tools)
@@ -37,7 +40,7 @@ function parseArgs(argv) {
     else if (a.startsWith('--')) {
       const [k, v] = a.slice(2).split(/=(.*)/s);
       if (v !== undefined) out.flags[k] = v;
-      else if (['dry-run', 'json'].includes(k)) out.flags[k] = true;
+      else if (['dry-run', 'json', 'force'].includes(k)) out.flags[k] = true;
       else { out.flags[k] = argv[i + 1]; i++; }
     } else out._.push(a);
   }
@@ -52,6 +55,8 @@ async function main(argv) {
 
   const { loadConfigFile, ConfigError } = require('../lib/config');
   const configFile = path.resolve(flags.config || 'config.json');
+
+  if (cmd === 'init') return require('../lib/init').runInit({ file: configFile, force: !!flags.force });
 
   if (cmd === 'needed') {
     const { neededRegions, neededToBoxes } = require('../lib/planner');
@@ -130,6 +135,7 @@ function dryRun(config) {
   console.log(`output         : ${out}  (regions=${config.output.regions}, tiles=${config.output.tiles}, dimension=${config.output.dimension})`);
   console.log(`guards         : skipSpawnRegions=${guard.skipSpawnRegions}, maxAbsBlock=${guard.maxAbsBlock}`);
   console.log(`memory         : pruneChunks=${config.memory.pruneChunks} keepChunks=${config.memory.keepChunks} viewDistance=${config.server.viewDistance || 'server default'}`);
+  console.log(`infinite elytra: ${config.flight.infiniteElytra ? `on (reset every ${config.flight.infiniteElytraInterval} gliding ticks)` : 'off'}`);
   console.log(`captcha kicks  : ${config.connection.captchaCooldownMin > 0 ? `wait ${config.connection.captchaCooldownMin} min, then reconnect` : 'stop and wait for the operator'} (never solved by the mapper)`);
   try {
     let boxes = null;

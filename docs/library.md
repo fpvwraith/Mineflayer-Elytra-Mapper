@@ -1,16 +1,16 @@
-# Using argus-elytra-mapper as a library
+# Using mineflayer-elytra-mapper as a library
 
 ```bash
 npm install github:fpvwraith/Mineflayer-Elytra-Mapper     # from GitHub
-npm install argus-elytra-mapper                            # once it is published to npm
+npm install mineflayer-elytra-mapper                            # once it is published to npm
 ```
 
 ```js
-const mapper = require('argus-elytra-mapper');
+const mapper = require('mineflayer-elytra-mapper');
 ```
 
 Requires Node 18 or newer. Importing the package loads mineflayer. If you only need the region writer or the planner,
-import the smaller entry points: `argus-elytra-mapper/writer` and `argus-elytra-mapper/planner`.
+import the smaller entry points: `mineflayer-elytra-mapper/writer` and `mineflayer-elytra-mapper/planner`.
 
 ## createMapper(config, [options])
 
@@ -18,7 +18,7 @@ Builds a mapper from a config object (same shape as `config.json`, see [config.m
 mistakes throw a `ConfigError` whose `.errors` lists every problem). Nothing connects until `start()`.
 
 ```js
-const { createMapper } = require('argus-elytra-mapper');
+const { createMapper } = require('mineflayer-elytra-mapper');
 
 const m = createMapper({
   account: { username: 'MyBot', auth: 'microsoft' },
@@ -65,7 +65,7 @@ Events:
 The Xaero region writer on its own, for any source of chunk columns.
 
 ```js
-const { createRegionWriter, columnFromPrismarine } = require('argus-elytra-mapper');
+const { createRegionWriter, columnFromPrismarine } = require('mineflayer-elytra-mapper');
 
 const w = createRegionWriter({ outDir: './regions/overworld', dimension: 'overworld' });
 
@@ -85,7 +85,7 @@ Also exported: `encodeRegion(columns)`, `decodeRegion(buffer)`, `zipRegion(buffe
 ## Planning helpers
 
 ```js
-const { planBox, boxRegions, neededRegions, neededToBoxes, regionAllowed } = require('argus-elytra-mapper');
+const { planBox, boxRegions, neededRegions, neededToBoxes, regionAllowed } = require('mineflayer-elytra-mapper');
 
 planBox([20000, 20000, 24000, 24000]);         // [{x, z}, ...] flight waypoints, centre outward, guards applied
 boxRegions([20000, 20000, 24000, 24000]);      // [{rx, rz}, ...] regions the box touches
@@ -104,6 +104,23 @@ regionAllowed(300, 0);                         // false: beyond 150000 blocks
 
 `resolveConfig(obj, { env })` returns `{ config, warnings }` or throws `ConfigError`. `loadConfigFile(path)` does the same
 for a JSON file plus a `.env`.
+
+## attachInfiniteElytra(bot, [options])
+
+Infinite elytra for any mineflayer bot, not just this mapper. Attach it once per bot (before or after login); it works
+with mineflayer's own elytra physics (`bot.elytraFly()`, `bot.fireworkRocketDuration`).
+
+```js
+const { attachInfiniteElytra } = require('mineflayer-elytra-mapper'); // or 'mineflayer-elytra-mapper/infinite-elytra'
+const ie = attachInfiniteElytra(bot, { log: console.log });
+// ... fly as usual ...
+ie.stats();   // { stage, resets, collapsed, recovered, failed, echoesDown, echoesUp, durability }
+ie.detach();  // back to plain mineflayer
+```
+
+Options: `interval` (8), `maxHold` (6), `maxHeld` (8), `ackTimeout` (10), `retryDelay` (8), `recoverWindow` (40),
+`reportEveryTicks` (6000, a summary line through `log` every 5 minutes; 0 = never). How it works:
+[guide.md](guide.md#infinite-elytra).
 
 ## Writing your own flight logic
 

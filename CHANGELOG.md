@@ -1,5 +1,22 @@
 # Changelog
 
+## 2.1.0
+
+Easier to use for your own mapping project, and infinite elytra.
+
+### Added
+- **Infinite elytra** (`flight.infiniteElytra`, off by default): every 8 gliding ticks the bot toggles the glide off and
+  on with its moves held in between, so the server's elytra wear count never reaches 20. One elytra lasts hours instead
+  of minutes. Falls back to normal gliding by itself if a server stops answering. Also usable on any mineflayer bot:
+  `attachInfiniteElytra(bot)` (entry point `mineflayer-elytra-mapper/infinite-elytra`). Shown in `status` and `--dry-run`.
+- **`elytra-mapper init`**: a few questions (account, server, launch home, what to map, infinite elytra) write a small,
+  validated `config.json`. Works with piped answers too.
+- `docs/guide.md`: game setup, modes, output, running for days, troubleshooting and FAQ in one place.
+
+### Changed
+- Package renamed `mineflayer-elytra-mapper`, command `elytra-mapper` (`argus-mapper` still works).
+- README cut to the essentials; `config.example.json` lists only the keys most people change (the rest keep their defaults).
+
 ## 2.0.0
 
 The mapper now saves **Xaero World Map compatible region files locally**. It does not upload anything.

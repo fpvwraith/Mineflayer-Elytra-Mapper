@@ -1,8 +1,8 @@
 # Configuration reference
 
-The CLI reads `config.json` in the working directory (or `--config FILE`). Copy `config.example.json` and edit it.
+The CLI reads `config.json` in the working directory (or `--config FILE`). Run `elytra-mapper init` to answer a few questions and get one, or copy `config.example.json` and edit it.
 Every key is optional except `account.username`; missing keys take the defaults below. A mistake produces one error
-message per problem and the mapper does not start (`argus-mapper --dry-run` checks the file without connecting).
+message per problem and the mapper does not start (`elytra-mapper --dry-run` checks the file without connecting).
 
 Secrets can live outside the file. These environment variables (or lines in a `.env` file next to the config) win over
 the file:
@@ -64,6 +64,13 @@ Never commit `config.json` or `.env`. Both are in `.gitignore`.
 The spawn guard (`mapping.skipSpawnRegions`) and `limits.maxAbsBlock` apply to every mode: waypoints in guarded regions or
 beyond the limit are dropped from the plan, and chunks there are not recorded.
 
+## flight
+
+| Key | Default | Meaning |
+|---|---|---|
+| `infiniteElytra` | `false` | Keep resetting the server's elytra wear (see [infinite elytra](guide.md#infinite-elytra)). An elytra then lasts hours instead of minutes. A server can patch it; the bot falls back to normal gliding by itself. |
+| `infiniteElytraInterval` | `8` | Gliding ticks between resets (2 to 18). The server wears the elytra every 20; 8 was the steady value on 6b6t. |
+
 ## limits
 
 | Key | Default | Meaning |
@@ -102,7 +109,7 @@ beyond the limit are dropped from the plan, and chunks there are not recorded.
 
 | Key | Default | Meaning |
 |---|---|---|
-| `status.file` | `"status.json"` | Status snapshot, relative to `output.dir` unless absolute. `argus-mapper status` reads it. |
+| `status.file` | `"status.json"` | Status snapshot, relative to `output.dir` unless absolute. `elytra-mapper status` reads it. |
 | `status.intervalSec` | `10` | How often it is rewritten. |
 | `log.level` | `"info"` | `error`, `warn`, `info` or `debug`. `debug` adds the flight trace. |
 | `log.format` | `"text"` | `"text"` or `"json"` (one JSON object per line: `time`, `level`, `msg`). |

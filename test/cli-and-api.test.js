@@ -8,7 +8,7 @@ const path = require('path');
 const { tmpDir, rmDir } = require('./helpers');
 
 const ROOT = path.join(__dirname, '..');
-const CLI = path.join(ROOT, 'bin', 'argus-mapper.js');
+const CLI = path.join(ROOT, 'bin', 'elytra-mapper.js');
 const run = (file, args, opts = {}) => spawnSync(process.execPath, [file, ...args], { encoding: 'utf8', timeout: 30000, ...opts });
 
 test('--help and --version', () => {
@@ -98,4 +98,50 @@ test('needed mode: startMapping fetches boxes through the injected fetch, filter
   assert.equal(m.mapper.status().mode, 'needed');
   await m.stop();
   rmDir(dir);
+});
+
+test('init writes a small valid config from piped answers, then --dry-run accepts it', () => {
+  const dir = tmpDir();
+  // name, premium, host, version, home, mode, corners, infinite elytra
+  const r = run(CLI, ['init'], { cwd: dir, input: 'MapBot\n\n\n\nlaunch\nbox\n-3000 1000 -1000 3000\ny\n' });
+  assert.equal(r.status, 0, r.stderr);
+  const c = JSON.parse(fs.readFileSync(path.join(dir, 'config.json'), 'utf8'));
+  assert.deepEqual(c.account, { username: 'MapBot', auth: 'offline' });
+  assert.equal(c.server.host, 'mc.6b6t.org');
+  assert.deepEqual(c.mapping, { mode: 'box', box: { x1: -3000, z1: 1000, x2: -1000, z2: 3000 }, homeName: 'launch' });
+  assert.equal(c.flight.infiniteElytra, true);
+  const d = run(CLI, ['--dry-run'], { cwd: dir });
+  assert.equal(d.status, 0, d.stderr);
+  assert.match(d.stdout, /infinite elytra: on/);
+  // a second init does not overwrite
+  const again = run(CLI, ['init'], { cwd: dir, input: 'Other\n' });
+  assert.equal(again.status, 2);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(dir, 'config.json'), 'utf8')).account.username, 'MapBot');
+  rmDir(dir);
+});
+
+test('init on another server asks about the lobby, re-asks a bad mode, and stops cleanly when input ends', () => {
+  const dir = tmpDir();
+  const r = run(CLI, ['init'], { cwd: dir, input: 'Bot2\ny\nplay.example.org\n1.21.4\nn\nspawn\nsideways\nnorth\nn\n' });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /"sideways" is not one of those/);
+  const c = JSON.parse(fs.readFileSync(path.join(dir, 'config.json'), 'utf8'));
+  assert.equal(c.account.auth, 'microsoft');
+  assert.equal(c.server.directConnect, true);
+  assert.deepEqual(c.mapping, { mode: 'north', homeName: 'spawn' });
+  assert.equal(c.flight.infiniteElytra, false);
+  fs.unlinkSync(path.join(dir, 'config.json'));
+  const cut = run(CLI, ['init'], { cwd: dir, input: 'Bot3\n' });
+  assert.equal(cut.status, 2);
+  assert.match(cut.stderr, /Nothing was written/);
+  assert.equal(fs.existsSync(path.join(dir, 'config.json')), false);
+  rmDir(dir);
+});
+
+test('flight.infiniteElytra is validated and the library exports attachInfiniteElytra', () => {
+  const { resolveConfig, attachInfiniteElytra } = require('..');
+  assert.equal(typeof attachInfiniteElytra, 'function');
+  assert.equal(resolveConfig({ account: { username: 'a' } }, { env: {} }).config.flight.infiniteElytra, false);
+  assert.throws(() => resolveConfig({ account: { username: 'a' }, flight: { infiniteElytra: 'yes' } }, { env: {} }), /flight\.infiniteElytra must be true or false/);
+  assert.throws(() => resolveConfig({ account: { username: 'a' }, flight: { infiniteElytraInterval: 25 } }, { env: {} }), /flight\.infiniteElytraInterval/);
 });

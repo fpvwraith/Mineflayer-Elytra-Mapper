@@ -1,16 +1,18 @@
 {
-  "name": "argus-elytra-mapper",
-  "version": "2.0.0",
-  "description": "Autonomous elytra terrain mapper for 6b6t-style anarchy servers. Flies a bot over the world and saves Xaero World Map compatible region files locally. Use it as a CLI or a Node library.",
+  "name": "mineflayer-elytra-mapper",
+  "version": "2.1.0",
+  "description": "Autonomous elytra terrain mapper for Minecraft anarchy servers (6b6t-ready). Flies a mineflayer bot over the world and saves Xaero World Map region files locally. Optional infinite elytra. Use it as a CLI or a Node library.",
   "main": "lib/index.js",
   "exports": {
     ".": "./lib/index.js",
     "./writer": "./lib/xaero-writer/index.js",
     "./planner": "./lib/planner.js",
+    "./infinite-elytra": "./lib/infinite-elytra.js",
     "./package.json": "./package.json"
   },
   "bin": {
-    "argus-mapper": "bin/argus-mapper.js"
+    "elytra-mapper": "bin/elytra-mapper.js",
+    "argus-mapper": "bin/elytra-mapper.js"
   },
   "files": [
     "bin",
@@ -22,8 +24,9 @@
     "LICENSE"
   ],
   "scripts": {
-    "start": "node bin/argus-mapper.js",
-    "test": "node --test"
+    "start": "node bin/elytra-mapper.js",
+    "test": "node --test",
+    "setup": "node bin/elytra-mapper.js init"
   },
   "engines": {
     "node": ">=18"
@@ -54,9 +57,10 @@
     "6b6t",
     "anarchy",
     "map",
+    "mapper",
     "elytra",
+    "infinite-elytra",
     "bot",
-    "xaero",
-    "argus"
+    "xaero"
   ]
 }
