@@ -12,6 +12,10 @@ The bot needs two places:
    Ender chest contents are shared, so any ender chest works.
 3. **Launch platform** near the area you want to map: a small platform with a clear edge and a home on it
    (`/sethome spawn`). Put that name in `mapping.homeName` (`elytra-mapper init` asks for it).
+   The edge needs **at least 30 blocks of open air below it** (over flat ground or water, no trees or roofs), and nothing
+   in the way on the side facing the area you map: the bot walks off toward it and can only open the elytra once it is
+   falling. A shorter drop means it lands before it glides and takes fall damage; since 2.1.1 the bot checks this first
+   and logs `launch drop too short` / `launch heading blocked` instead.
 
 No fireworks are needed: the flight uses mineflayer's firework-boost physics without using up rockets. The bed and the
 launch platform can be the same place.

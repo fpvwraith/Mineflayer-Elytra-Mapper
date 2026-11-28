@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.1.1
+
+Clearer launch failures.
+
+### Fixed
+- **"never left the platform edge" when sneak was still held** (e.g. after placing the elytra shulker): sneaking stops
+  you walking off an edge, so the bot stood on the rim until the launch timed out. Sneak is now released before the walk-off.
+
+### Added
+- **Launch check**: before walking off, the bot looks along its launch heading. A wall in the way logs
+  `launch heading blocked by <block>`; a drop of under 30 blocks (too short to open the elytra before landing - it fell
+  into trees and took fall damage instead) logs `launch drop too short: N blocks of air down to <block>`. Both end the
+  attempt at once instead of walking into the wall for 12 s or falling. An area that is not loaded is not judged.
+- `docs/guide.md`: what the launch platform needs (30+ blocks of open air below the edge, clear on the mapping side).
+
 ## 2.1.0
 
 Easier to use for your own mapping project, and infinite elytra.

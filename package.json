@@ -1,6 +1,6 @@
 {
   "name": "mineflayer-elytra-mapper",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "Autonomous elytra terrain mapper for Minecraft anarchy servers (6b6t-ready). Flies a mineflayer bot over the world and saves Xaero World Map region files locally. Optional infinite elytra. Use it as a CLI or a Node library.",
   "main": "lib/index.js",
   "exports": {
